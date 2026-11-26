@@ -397,12 +397,14 @@ export const action = async (data: ChatInputCommandInteraction, options: Array<O
 
     function disposePreloaded(target: MusicBotData, reason: string) {
         if (!target.preloaded) return;
-        const { proc, stream, index, item } = target.preloaded;
+        const { proc, stream, resource, index, item } = target.preloaded;
         console.log(`Dispose preloaded: index=${index}, title=${item?.title}, reason=${reason}`);
         proc.stdout?.removeAllListeners?.();
         proc.stderr?.removeAllListeners?.();
         stream?.removeAllListeners?.();
         stream?.destroy?.();
+        // The resource owns an ffmpeg child process; destroying playStream kills it (SPECIFICATION.md §3.7)
+        resource?.playStream?.destroy?.();
         proc.stdout?.destroy?.();
         proc.kill?.('SIGTERM');
         proc.removeAllListeners?.();
@@ -492,7 +494,8 @@ export const action = async (data: ChatInputCommandInteraction, options: Array<O
         console.warn(`Cleaning up resources: ${reason}, guild=${guildId}`);
         stopCurrentStream(target);
         disposePreloaded(target, "cleanup");
-        target.player.stop();
+        // Force: skip silence padding so the player reaches Idle and destroys the current ffmpeg (SPECIFICATION.md §3.7)
+        target.player.stop(true);
         target.connection.destroy();
         await Promise.allSettled([
             target.panel.delete(),
@@ -694,7 +697,7 @@ export const action = async (data: ChatInputCommandInteraction, options: Array<O
             console.log(
                 `player Idle: guild=${guildId || "unknown"}, resolved=${!!targetData}, manual=${targetData?.isManualSwitch ?? "n/a"}, index=${targetData?.currentTrackIndex ?? "n/a"}`
             );
-            if (targetData && !targetData.isManualSwitch) {
+            if (targetData && !targetData.isManualSwitch && !targetData.isCleaning) {
                 stopCurrentStream(targetData);
                 targetData.currentTrackIndex++;
                 await playNext(guildId, targetData);
