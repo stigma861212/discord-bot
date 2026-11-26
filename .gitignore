@@ -131,3 +131,4 @@ dist
 dataBase
 .env.example
 discord-bot
+.env.test
