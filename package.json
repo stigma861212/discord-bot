@@ -1,6 +1,6 @@
 {
   "name": "@stigma861212/discord-bot",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
