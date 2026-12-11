@@ -145,6 +145,7 @@ loop exhausted → cleanupAndDestroy("playlist ended")
 | `YT_DLP_UPDATE_TIMEOUT_MS` | 60000 | Max time for `/updateytdlp`'s `yt-dlp -U` (defined in `src/ytDlp.ts`) |
 | `VOICE_RECONNECT_DELAY_MS` | 2000 | Delay between reconnect attempts |
 | `VOICE_READY_TIMEOUT_MS` | 8000 | Timeout waiting for `VoiceConnectionStatus.Ready` |
+| `SHUTDOWN_TIMEOUT_MS` | 4000 | Max time for shutdown hooks before a forced exit; below Windows' console-close grace period (defined in `src/shutdown.ts`) |
 
 ### 3.6 Voice reconnection
 
@@ -160,6 +161,14 @@ Each `createAudioResource(..., StreamType.Arbitrary)` spawns its own `ffmpeg.exe
 
 - `disposePreloaded` destroys `resource.playStream` explicitly.
 - Teardown uses `player.stop(true)`: a non-forced stop plays 5 silence frames first, and `connection.destroy()` right after removes the subscriber, so the player sticks in AutoPaused, never reaches Idle, and never destroys the current `playStream`. A forced stop goes to Idle synchronously, and the player destroys the stream itself. The Idle handler checks `isCleaning` so this does not trigger `playNext`.
+
+### 3.8 Process shutdown
+
+[src/shutdown.ts](src/shutdown.ts): `main.ts` calls `installShutdownHandlers(client)`, which listens for `SIGINT` (Ctrl+C), `SIGBREAK` (Ctrl+Break), `SIGHUP` (Windows: console window closed) and `SIGTERM`. On the first signal it runs every hook registered with `onShutdown()` in parallel (`Promise.allSettled`), then `client.destroy()` and `process.exit(0)`. If that takes longer than `SHUTDOWN_TIMEOUT_MS`, or a second signal arrives, it exits immediately with code 1.
+
+- The hook list lives on `globalThis` (same reason as `ClientDataManager`): under pkg, `main.ts` runs from the snapshot while commands load from `dist/` beside the exe, so each side gets its own copy of `shutdown.ts`.
+- `addMusicBot` registers one hook at module load. Each `MusicBotData` carries `teardown(reason)`, bound to `cleanupAndDestroy` when the session is created; the hook calls it for every entry in `activeTrackGuilds`. Shutdown therefore takes the same single exit path as §3.7.
+- Not covered: Task Manager "End task", crashes, power loss — no signal is delivered (REQUIREMENTS.md §6.4).
 
 ## 4. Copy and configuration
 

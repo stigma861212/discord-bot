@@ -27,6 +27,7 @@ This is deliberately not a "full-featured music bot". The priorities are **it ru
 - FR-1.5 The panel shows track title, uploader, and cover art, with the embed border colored from the cover's dominant color.
 - FR-1.6 Deleted, private, and otherwise unplayable entries **must be skipped automatically** without aborting the rest of the playlist.
 - FR-1.7 When the playlist ends, leave the voice channel and delete both the panel and the text channel. Leave no litter behind.
+- FR-1.8 When the process is shut down normally (Ctrl+C, Ctrl+Break, closing the console window of the packaged exe), tear down every active session the same way as FR-1.7 before exiting.
 
 ### FR-2 Panel controls
 
@@ -74,5 +75,5 @@ All command names and descriptions ship with `zh-TW` localizations. User-facing 
 1. YouTube Data API v3 enforces a daily quota. Once exhausted, every playback request fails. A second key exists in `.env` but **the code does not fail over to it**.
 2. Playlists must be public or unlisted; private playlists cannot be read.
 3. `/purge` inherits Discord's limits: regular text channels only, messages under 14 days old, 100 per call.
-4. Session state is in-memory. After a restart, the playback text channel and panel become orphans and must be deleted by hand.
+4. Session state is in-memory. A normal shutdown (Ctrl+C, Ctrl+Break, closing the console window) tears down every session first (FR-1.8). A hard kill (Task Manager, crash, power loss) or a cleanup that exceeds Windows' close grace period still leaves the playback text channel and panel as orphans that must be deleted by hand.
 5. Dominant-color computation downloads the cover art and parses it with sharp; on failure it falls back to Discord blurple.

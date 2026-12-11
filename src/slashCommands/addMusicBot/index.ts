@@ -11,6 +11,7 @@ import { createChannel } from "../../channelSetting";
 import { spawn } from "child_process";
 import { PassThrough } from "stream";
 import { getYtDlpPath } from "../../ytDlp";
+import { onShutdown } from "../../shutdown";
 import { getPlaylistItems, getPlaylistInfo, getVideoInfo } from "../../youTubeDataAPIv3";
 
 interface AudioResourceMetadata {
@@ -103,6 +104,13 @@ async function getDominantColorFromUrl(imageUrl: string): Promise<[number, numbe
 let eventRegistered = false;
 /**Track the current number of active users. */
 let activeTrackGuilds: Map<string, MusicBotData> = new Map();
+
+// Process shutdown: tear down every session so the text channel and panel are not orphaned (SPECIFICATION.md §3.8)
+onShutdown(async (reason) => {
+    await Promise.allSettled(
+        [...activeTrackGuilds.values()].map(target => target.teardown?.(`process shutdown (${reason})`))
+    );
+});
 
 /**Init Command info */
 const initCommandInfo: Readonly<SlashCommand> = {
@@ -328,6 +336,7 @@ export const action = async (data: ChatInputCommandInteraction, options: Array<O
 
     const musicBotData = new MusicBotData(playlist, musicChannel, panel, connection, player, data.guildId as string);
     activeTrackGuilds.set(data.guildId as string, musicBotData);
+    musicBotData.teardown = (reason: string) => cleanupAndDestroy(musicBotData, data.guildId as string, reason);
 
     const attachConnectionHandlers = (target: MusicBotData, conn: VoiceConnection) => {
         conn.on("error", async (error) => {
@@ -815,6 +824,7 @@ class MusicBotData {
         this.isReconnecting = false;
         this.isManualSwitch = false;
         this.isCleaning = false;
+        this.teardown = null;
     }
     public playlist: Playlist;
     public musicChannel: TextChannel;
@@ -830,4 +840,6 @@ class MusicBotData {
     public isReconnecting: boolean;
     public isManualSwitch: boolean;
     public isCleaning: boolean;
+    /**Bound to cleanupAndDestroy; used by the process shutdown hook */
+    public teardown: ((reason: string) => Promise<void>) | null;
 }
