@@ -104,7 +104,6 @@ Three flags you must understand before touching the playback flow:
 spawn(yt-dlp, [--no-playlist --no-warnings --quiet
                --user-agent <Chrome UA>            ← works around region-specific 403s
                --referer https://www.youtube.com/
-               --extractor-args youtube:player_client=android,web
                --js-runtimes node                  ← works around missing URLs under SABR
                -f bestaudio/best  -o -  <url>])
  → stdout --pipe--> PassThrough(highWaterMark 1MB)
@@ -112,6 +111,7 @@ spawn(yt-dlp, [--no-playlist --no-warnings --quiet
 ```
 
 - **Fail-fast**: after spawning, wait `YT_DLP_EARLY_EXIT_MS`. If yt-dlp exits non-zero within that window, treat the track as unplayable and throw — `playNext` catches it and skips.
+- **No `--extractor-args youtube:player_client=...`**: forcing `android,web` made YouTube serve SABR-only formats (storyboard images only → "Requested format is not available"). yt-dlp's default client selection is used instead.
 - Volume is fixed at `0.1` (`inlineVolume: true`); there is no user-facing volume control.
 - `Premature close` errors on the PassThrough are **swallowed deliberately** — teardown always destroys the stream and triggers them.
 

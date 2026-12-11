@@ -425,8 +425,6 @@ export const action = async (data: ChatInputCommandInteraction, options: Array<O
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
                 "--referer",
                 "https://www.youtube.com/",
-                "--extractor-args",
-                "youtube:player_client=android,web",
                 // Newer YouTube extraction may require a JS runtime to avoid missing URLs (SABR).
                 "--js-runtimes",
                 "node",
