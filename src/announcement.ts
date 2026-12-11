@@ -47,3 +47,9 @@ export const purgeSuccess = (amount: number, user?: string): string => {
 
 export const purgeError: string = data.purge.error
 //#endregion
+
+//#region updateytdlp reply
+export const updateytdlpSuccess: string = data.updateytdlp.success;
+
+export const updateytdlpError: string = data.updateytdlp.error;
+//#endregion

@@ -9,7 +9,7 @@ A Discord music bot written in TypeScript: paste a YouTube URL, it joins your vo
 ## Status
 
 - Working: playlist and single-track playback, six-button panel control, automatic skipping of unavailable videos, next-track preloading, voice auto-reconnect, self-teardown when the playlist ends.
-- Working: `/purge`, `/changesevername`.
+- Working: `/purge`, `/changesevername`, `/updateytdlp`.
 - Of the eight event handlers, only `interactionCreate` is implemented; the rest are reserved extension points.
 
 ## Commands
@@ -19,6 +19,7 @@ A Discord music bot written in TypeScript: paste a YouTube URL, it joins your vo
 | `/addmusicbot <url>` | Brings the music bot into your voice channel; accepts a YouTube playlist or single-video URL |
 | `/purge <amount> [member]` | Deletes the most recent messages in the current channel, 1–100, optionally limited to one member |
 | `/changesevername <name>` | Renames the server (Discord enforces a cooldown) |
+| `/updateytdlp` | Updates the cached yt-dlp to the latest release; use when playback fails with "Requested format is not available" |
 | `contextmenutest` (right-click menu) | Test command |
 
 ### Panel buttons
@@ -63,7 +64,7 @@ npm run start    # run the compiled build
 npm run package  # produce discord-bot/discord-bot.exe
 ```
 
-The first `/addmusicbot` downloads yt-dlp into `.cache/yt-dlp/`, so expect a few seconds of delay.
+The first `/addmusicbot` downloads yt-dlp into `.cache/yt-dlp/`, so expect a few seconds of delay. If playback logs "Requested format is not available" (usually an outdated yt-dlp), run `/updateytdlp`.
 
 ## Using the prebuilt executable
 

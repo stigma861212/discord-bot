@@ -111,6 +111,8 @@ spawn(yt-dlp, [--no-playlist --no-warnings --quiet
 ```
 
 - **Fail-fast**: after spawning, wait `YT_DLP_EARLY_EXIT_MS`. If yt-dlp exits non-zero within that window, treat the track as unplayable and throw — `playNext` catches it and skips.
+- **Binary lifecycle** (`src/ytDlp.ts`): `getYtDlpPath()` downloads the latest release via `yt-dlp-wrap` if `.cache/yt-dlp/yt-dlp(.exe)` is missing (memoized per process).
+- **Manual update** (`/updateytdlp`, `src/slashCommands/updateYtDlp/`): calls `updateYtDlp()`, which runs `yt-dlp -U` (timeout `YT_DLP_UPDATE_TIMEOUT_MS`) and resolves `{ ok, message }` with yt-dlp's last output line; it never throws. Concurrent calls share one in-flight run. While it runs, `getYtDlpPath()` waits for it, so no new yt-dlp is spawned mid-replace; already-running yt-dlp processes are left alone. There is no automatic update.
 - **No `--extractor-args youtube:player_client=...`**: forcing `android,web` made YouTube serve SABR-only formats (storyboard images only → "Requested format is not available"). yt-dlp's default client selection is used instead.
 - Volume is fixed at `0.1` (`inlineVolume: true`); there is no user-facing volume control.
 - `Premature close` errors on the PassThrough are **swallowed deliberately** — teardown always destroys the stream and triggers them.
@@ -140,6 +142,7 @@ loop exhausted → cleanupAndDestroy("playlist ended")
 | `STREAM_SWITCH_DELAY_MS` | 250 | Buffer before switching tracks, avoids broken pipes |
 | `TRACK_SKIP_DELAY_MS` | 150 | Throttle when skipping consecutive failures |
 | `YT_DLP_EARLY_EXIT_MS` | 600 | Fail-fast observation window |
+| `YT_DLP_UPDATE_TIMEOUT_MS` | 60000 | Max time for `/updateytdlp`'s `yt-dlp -U` (defined in `src/ytDlp.ts`) |
 | `VOICE_RECONNECT_DELAY_MS` | 2000 | Delay between reconnect attempts |
 | `VOICE_READY_TIMEOUT_MS` | 8000 | Timeout waiting for `VoiceConnectionStatus.Ready` |
 

@@ -39,6 +39,7 @@ Six buttons: previous, play/pause (state-dependent), next, leave, shuffle.
 
 - FR-3.1 `/purge <amount> [member]` — delete the most recent messages in the current channel, 1–100, optionally restricted to one member.
 - FR-3.2 `/changesevername <name>` — rename the server.
+- FR-3.3 `/updateytdlp` — update the cached yt-dlp binary to the latest release on demand (YouTube changes break old versions, typically as "Requested format is not available"). Replies ephemerally with the result. There is no automatic update.
 
 ### FR-4 Observability
 
@@ -53,7 +54,7 @@ All command names and descriptions ship with `zh-TW` localizations. User-facing 
 | Concern | Requirement |
 |---|---|
 | Deployment | Single Windows x64 executable (`pkg`); runnable with just a `.env` beside it |
-| External dependencies | Must not require the user to pre-install Python, ffmpeg, or yt-dlp. yt-dlp is downloaded on first playback into `.cache/yt-dlp/` |
+| External dependencies | Must not require the user to pre-install Python, ffmpeg, or yt-dlp. yt-dlp is downloaded on first playback into `.cache/yt-dlp/`; updates only via `/updateytdlp` (FR-3.3) |
 | Voice stability | Voice connection errors must trigger automatic reconnection, retried indefinitely until the session is torn down |
 | Track-switch latency | Minimized by pre-spawning yt-dlp for the next track |
 | Processes and memory | Every track switch, teardown, and shutdown must kill the corresponding yt-dlp child process. No orphan accumulation |
